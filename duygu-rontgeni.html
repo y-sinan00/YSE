@@ -1,0 +1,1291 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Duygu Analizi &amp; Metin Röntgeni</title>
+<style>
+  :root {
+    --navy: #1e3a5f;
+    --blue: #2563eb;
+    --emerald: #059669;
+    --bg: #f4f7fb;
+    --card: #ffffff;
+    --ink: #0f172a;
+    --muted: #334155;
+    --line: #d5deea;
+    --neg: #b91c1c;
+    --neg-deep: #dc2626;
+    --amber: #9a3412;
+    --amber-bg: #fff7ed;
+    --shadow: 0 12px 32px rgba(30, 58, 95, 0.08);
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body { margin: 0; padding: 0; }
+
+  body {
+    min-height: 100vh;
+    background:
+      linear-gradient(180deg, #e7eef8 0, var(--bg) 220px);
+    color: var(--ink);
+    font-family: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+    font-size: 20px;
+    line-height: 1.45;
+  }
+
+  body::before {
+    content: "";
+    display: block;
+    height: 8px;
+    background: linear-gradient(90deg, var(--navy), var(--blue) 55%, var(--emerald));
+  }
+
+  .wrap {
+    width: min(1120px, calc(100% - 32px));
+    margin: 0 auto;
+    padding: 28px 0 48px;
+  }
+
+  .kicker {
+    margin: 0 0 6px;
+    color: var(--blue);
+    font-weight: 700;
+    font-size: 0.95rem;
+  }
+
+  h1 {
+    margin: 0;
+    color: var(--navy);
+    font-size: 2.35rem;
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+  }
+
+  h2 {
+    margin: 0 0 12px;
+    color: var(--navy);
+    font-size: 1.35rem;
+  }
+
+  .lead {
+    margin: 12px 0 0;
+    max-width: 68ch;
+    color: var(--muted);
+    font-size: 1.05rem;
+  }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    box-shadow: var(--shadow);
+    padding: 20px 22px;
+    margin-top: 16px;
+  }
+
+  .counters {
+    display: grid;
+    grid-template-columns: 1.35fr 1fr 1fr;
+    gap: 14px;
+    margin-top: 18px;
+  }
+
+  .counter {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    box-shadow: var(--shadow);
+    padding: 16px 18px 18px;
+    min-height: 148px;
+  }
+
+  .counter .label {
+    margin: 0;
+    color: var(--muted);
+    font-size: 0.98rem;
+    font-weight: 700;
+  }
+
+  .counter .value {
+    margin: 8px 0 0;
+    font-size: 3rem;
+    line-height: 1;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    color: var(--navy);
+  }
+
+  .counter .value span {
+    font-size: 1.5rem;
+    font-weight: 700;
+  }
+
+  .counter .sub {
+    margin: 8px 0 0;
+    color: var(--muted);
+    font-weight: 650;
+    font-size: 1.05rem;
+  }
+
+  .value.pos, .tone.pos, .pri.dusuk { color: var(--emerald); }
+  .value.neg, .tone.neg, .pri.kritik { color: var(--neg); }
+  .value.mid, .tone.cel, .pri.orta { color: #c2410c; }
+  .tone.nor, .value.nor { color: var(--navy); }
+
+  .meter {
+    position: relative;
+    height: 14px;
+    margin: 16px 4px 0;
+    border-radius: 999px;
+    background: linear-gradient(90deg, var(--neg-deep) 0%, #e2e8f0 50%, var(--emerald) 100%);
+  }
+
+  .meter i {
+    position: absolute;
+    top: -5px;
+    width: 8px;
+    height: 24px;
+    margin-left: -4px;
+    border-radius: 4px;
+    background: var(--navy);
+    box-shadow: 0 0 0 2px #fff;
+  }
+
+  .scale {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 4px;
+    color: var(--muted);
+    font-size: 0.85rem;
+    font-weight: 700;
+  }
+
+  .verdict {
+    margin: 14px 0 0;
+    color: var(--navy);
+    font-weight: 700;
+    font-size: 1.12rem;
+  }
+
+  .toolbar, .label-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .toolbar { margin-top: 16px; }
+
+  button {
+    font: inherit;
+    cursor: pointer;
+    border-radius: 12px;
+    border: 2px solid var(--blue);
+    background: #fff;
+    color: var(--navy);
+    font-weight: 700;
+    padding: 10px 16px;
+    min-height: 48px;
+  }
+
+  button:hover { background: #eff6ff; }
+
+  button[aria-pressed="true"] {
+    background: var(--blue);
+    color: #fff;
+  }
+
+  button:focus-visible,
+  textarea:focus-visible {
+    outline: 3px solid var(--blue);
+    outline-offset: 3px;
+  }
+
+  .label-row label {
+    font-weight: 800;
+    color: var(--navy);
+    font-size: 1.15rem;
+  }
+
+  #btnClear {
+    border-color: transparent;
+    background: transparent;
+    color: var(--blue);
+    min-height: 40px;
+    padding: 6px 10px;
+  }
+
+  #btnClear:hover { background: #eff6ff; }
+
+  textarea {
+    width: 100%;
+    margin-top: 10px;
+    min-height: 96px;
+    resize: vertical;
+    border: 2px solid #c5d2e4;
+    border-radius: 14px;
+    padding: 14px 16px;
+    font: inherit;
+    font-size: 1.35rem;
+    line-height: 1.4;
+    color: var(--ink);
+    background: #fbfdff;
+  }
+
+  textarea:focus { border-color: var(--blue); }
+
+  .scenarios {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    margin-top: 12px;
+  }
+
+  .scenario[aria-pressed="true"] {
+    background: var(--navy);
+    border-color: var(--navy);
+    color: #fff;
+  }
+
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 14px;
+    margin: 0 0 12px;
+    color: var(--muted);
+    font-size: 0.95rem;
+    font-weight: 700;
+  }
+
+  .legend b { font-weight: 800; }
+  .swatch { display: inline-block; width: 0.85em; height: 0.85em; border-radius: 4px; margin-right: 4px; vertical-align: -1px; }
+  .swatch.g { background: var(--emerald); }
+  .swatch.r { background: var(--neg-deep); }
+  .swatch.n { background: #94a3b8; }
+  .swatch.b { background: var(--blue); }
+
+  .flow {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: stretch;
+  }
+
+  .flow > .chip { align-self: center; flex: 0 0 auto; }
+
+  .clause {
+    flex: 1 1 280px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    border-radius: 16px;
+    padding: 10px 12px;
+  }
+
+  .clause-before {
+    background: #f8fafc;
+    border: 1px dashed #94a3b8;
+  }
+
+  .clause-after {
+    background: #dbeafe;
+    border: 2px solid var(--blue);
+  }
+
+  .clause-label {
+    flex: 1 0 100%;
+    font-size: 0.92rem;
+    font-weight: 800;
+    color: var(--navy);
+  }
+
+  .chip {
+    appearance: none;
+    display: inline-flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 4px;
+    min-height: 48px;
+    padding: 8px 12px 8px;
+    border-radius: 14px;
+    border: 2px solid #e2e8f0;
+    background: #f8fafc;
+    color: #334155;
+    font-weight: 700;
+    font-size: 1.2rem;
+    text-align: left;
+  }
+
+  .chip .row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .chip .sc {
+    font-size: 0.92rem;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .chip .bar {
+    height: 5px;
+    border-radius: 99px;
+    background: currentColor;
+    opacity: 0.9;
+  }
+
+  .chip.pos { background: #ecfdf5; color: #047857; border-color: #6ee7b7; }
+  .chip.neg { background: #fef2f2; color: var(--neg); border-color: #fca5a5; }
+  .chip.neu { background: #f8fafc; color: #475569; border-color: #e2e8f0; }
+  .chip.op { background: #eff6ff; color: var(--navy); border-color: #93c5fd; }
+  .chip.urgent { box-shadow: inset 0 -4px 0 #d97706; }
+
+  .chip[aria-pressed="true"] {
+    outline: 3px solid var(--blue);
+    outline-offset: 2px;
+  }
+
+  .detail {
+    margin: 14px 0 0;
+    min-height: 3.4rem;
+    padding: 12px 14px;
+    border-radius: 12px;
+    background: #f8fafc;
+    border-left: 6px solid var(--navy);
+    color: var(--navy);
+    font-weight: 700;
+    font-size: 1.08rem;
+  }
+
+  .detail.pos { border-left-color: var(--emerald); }
+  .detail.neg { border-left-color: var(--neg-deep); }
+  .detail.op { border-left-color: var(--blue); }
+  .detail.neu { border-left-color: #94a3b8; }
+
+  .empty {
+    margin: 0;
+    color: var(--muted);
+    font-weight: 700;
+  }
+
+  #compare[hidden] { display: none; }
+
+  .banner {
+    margin: 0 0 14px;
+    padding: 12px 14px;
+    border-radius: 12px;
+    font-weight: 800;
+    text-align: center;
+  }
+
+  .banner.split { background: var(--amber-bg); color: var(--amber); border: 1px solid #fdba74; }
+  .banner.same { background: #ecfdf5; color: #047857; border: 1px solid #6ee7b7; }
+
+  .compare-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+
+  .side {
+    border-radius: 16px;
+    padding: 16px;
+    border: 2px solid var(--line);
+    background: #fff;
+  }
+
+  .side.context { border-color: var(--blue); background: #f8fbff; }
+
+  .side .who {
+    margin: 0;
+    font-size: 0.95rem;
+    font-weight: 800;
+    color: var(--muted);
+  }
+
+  .side .big {
+    margin: 8px 0 0;
+    font-size: 2.2rem;
+    font-weight: 800;
+    line-height: 1.1;
+    color: var(--navy);
+  }
+
+  .side p { margin: 8px 0 0; }
+
+  .pill {
+    display: inline-block;
+    margin-top: 8px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-weight: 800;
+    background: #f1f5f9;
+  }
+
+  .pill.dusuk { background: #ecfdf5; color: #047857; }
+  .pill.orta { background: #ffedd5; color: #9a3412; }
+  .pill.kritik { background: #fee2e2; color: #991b1b; }
+
+  .pipeline {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 12px;
+    align-items: center;
+    justify-content: center;
+    margin-top: 16px;
+    padding: 16px 18px;
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    color: var(--navy);
+    font-weight: 800;
+    font-size: 1.08rem;
+  }
+
+  .pipeline .sep { color: var(--blue); }
+  .pipeline .here { color: var(--blue); }
+
+  .honesty {
+    margin: 12px 0 0;
+    color: var(--muted);
+    font-size: 1rem;
+  }
+
+  body.sade .notes { display: none; }
+
+  @media (max-width: 860px) {
+    body { font-size: 18px; }
+    h1 { font-size: 1.8rem; }
+    .counters, .compare-grid, .scenarios { grid-template-columns: 1fr 1fr; }
+    .counter .value { font-size: 2.4rem; }
+  }
+
+  @media (max-width: 560px) {
+    .counters, .scenarios, .compare-grid { grid-template-columns: 1fr; }
+  }
+
+  @media (min-width: 980px) {
+    .pipeline { flex-wrap: nowrap; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .meter i { transition: none; }
+  }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <p class="kicker">Slayt 3 · Müşteri talebi</p>
+      <h1>Duygu Analizi &amp; Metin Röntgeni</h1>
+      <p class="lead notes" id="lead">Müşteri cümlesi üç katmandan geçer: kayıt tutulur, anahtar kelime sayılır, sonra bağlam ve ağırlık okunur. Bu ekran üçüncü katmanı, slayttaki yapay zeka adımını, canlı gösterir.</p>
+    </header>
+
+    <section class="counters" id="counters" aria-label="Skor özeti">
+      <article class="counter">
+        <p class="label">Genel Duygu Skoru</p>
+        <p class="value nor" id="scoreValue">50<span>%</span></p>
+        <div class="meter" aria-hidden="true"><i id="scoreKnob" style="left:50%"></i></div>
+        <div class="scale"><span>0 olumsuz</span><span>50 nötr</span><span>100 olumlu</span></div>
+      </article>
+      <article class="counter">
+        <p class="label">Baskın Ton</p>
+        <p class="value tone nor" id="toneValue">Nötr</p>
+        <p class="sub" id="toneLean">Eğilim: dengeli</p>
+      </article>
+      <article class="counter">
+        <p class="label">Tahmini Öncelik</p>
+        <p class="value pri dusuk" id="priorityValue">Düşük</p>
+        <p class="sub" id="priorityHint">Acil kalıp yok</p>
+      </article>
+    </section>
+    <p class="verdict" id="verdict" role="status"></p>
+
+    <div class="toolbar">
+      <button type="button" id="btnSade" aria-pressed="false">Sade Görünüm</button>
+      <button type="button" id="btnCompare" aria-pressed="false" aria-controls="compare">Kural Bazlı vs. Bağlamlı</button>
+    </div>
+
+    <section class="card" id="compare" hidden aria-labelledby="compareHeading">
+      <h2 id="compareHeading">Kural bazlı vs. bağlamlı</h2>
+      <p class="banner split" id="compareBanner"></p>
+      <div class="compare-grid">
+        <article class="side">
+          <p class="who">Kural / Anahtar Kelime · Otomasyon</p>
+          <p class="big" id="kwTone">Nötr</p>
+          <p id="kwMath"></p>
+          <p><span class="pill dusuk" id="kwPri">Düşük</span></p>
+          <p id="kwReason"></p>
+        </article>
+        <article class="side context">
+          <p class="who">Bağlam &amp; Ağırlık · Yapay Zeka</p>
+          <p class="big" id="cxTone">Nötr</p>
+          <p id="cxMath"></p>
+          <p><span class="pill dusuk" id="cxPri">Düşük</span></p>
+          <p id="cxReason"></p>
+        </article>
+      </div>
+    </section>
+
+    <section class="card" aria-labelledby="textHeading">
+      <div class="label-row">
+        <label id="textHeading" for="source">Müşteri metni</label>
+        <button type="button" id="btnClear">Temizle</button>
+      </div>
+      <textarea id="source" spellcheck="false">Kargo çok hızlı geldi ama ürün bozuk çıktı.</textarea>
+      <div class="scenarios" role="group" aria-label="Hazır senaryolar">
+        <button type="button" class="scenario" data-scenario="celiski" aria-pressed="true">Çelişkili</button>
+        <button type="button" class="scenario" data-scenario="ironi" aria-pressed="false">İroni/Sitem</button>
+        <button type="button" class="scenario" data-scenario="olumlu" aria-pressed="false">Olumlu</button>
+        <button type="button" class="scenario" data-scenario="acil" aria-pressed="false">Acil Şikayet</button>
+      </div>
+    </section>
+
+    <section class="card" aria-labelledby="xrayHeading">
+      <h2 id="xrayHeading">Metin Röntgeni</h2>
+      <p class="legend">
+        <span><i class="swatch g"></i><b>Yeşil</b> olumlu</span>
+        <span><i class="swatch r"></i><b>Kırmızı</b> olumsuz</span>
+        <span><i class="swatch n"></i><b>Gri</b> nötr</span>
+        <span><i class="swatch b"></i><b>Mavi kutu</b> bağlaç sonrası baskın</span>
+      </p>
+      <div id="chips" class="flow"></div>
+      <p class="detail neu" id="detail">Bir sözcüğe tıklayın — ham skor, bağlam etkisi ve renk gerekçesi.</p>
+    </section>
+
+    <p class="pipeline" aria-label="Mimari katmanlar">
+      <span>SQL Kayıt (Dijitalleşme)</span>
+      <span class="sep" aria-hidden="true">→</span>
+      <span>Kural/Anahtar Kelime (Otomasyon)</span>
+      <span class="sep" aria-hidden="true">→</span>
+      <span class="here">Bağlam &amp; Ağırlık Röntgeni (Yapay Zeka)</span>
+    </p>
+    <p class="honesty notes">Tarayıcı içi demo motoru; gerçek üretimde ince ayarlı Transformer / LLM modelleri çalışır.</p>
+  </div>
+
+<script>
+(function () {
+  'use strict';
+
+  /*
+   * Tarayıcı içi sözlük + kural motoru. Transformer veya LLM değildir.
+   * Taban ağırlık yaklaşık [-1, 1]: artı olumlu, eksi olumsuz, 0 nötr.
+   * "hiç" tutarlı biçimde yalnızca pekiştiricidir; işaret çevirmez.
+   * İşaret çevirenler: değil, değilim, yok, olmadı ve başarısız işlem fiilleri.
+   * "iptal" olumsuz kök ve acil sözcüktür, olumsuzlaştırıcı değildir.
+   * İroni sezgisi: aynı cümlecikte övgü (harika, mükemmel…) ardından güçlü
+   * olumsuz ad (kırık, bozuk…) gelirse övgü terse çekilir. Salt pozitif sayılmaz.
+   * ama / fakat / ancak: önceki katkı ×0.55, sonraki ×1.25. İki tarafta da
+   * güçlü ve zıt kutup varsa ton Çelişkili; net skor sonraki tarafa eğilir.
+   * Kural bazı bağlaç, değil ve ironi uygulamaz. (olumlu − olumsuz) ≥ 0 ise
+   * Pozitif sayar; eşitlik de olumlu düşer. Çelişkili cümlede bu ayrışır.
+   * Genel skor: tanh(katkı toplamı / SCORE_DIVISOR), 50 = nötr.
+   */
+
+  var SCORE_DIVISOR = 2.15;
+  var BEFORE_W = 0.55;
+  var AFTER_W = 1.25;
+  var NEG_KEEP = 0.9;
+  var FAIL_BOOST = 1.2;
+  var FAIL_CAP = 1.15;
+  var STRONG = 0.45;
+
+  var LEX = {
+    memnun: 0.82,
+    memnunum: 0.88,
+    memnunuz: 0.86,
+    memnuniyet: 0.7,
+    hizli: 0.68,
+    'hızlı': 0.68,
+    hizlica: 0.6,
+    harika: 0.92,
+    cozdu: 0.78,
+    'çözdü': 0.78,
+    cozuldu: 0.8,
+    'çözüldü': 0.8,
+    tesekkur: 0.84,
+    'teşekkür': 0.84,
+    tesekkurler: 0.88,
+    'teşekkürler': 0.88,
+    iyi: 0.62,
+    guzel: 0.7,
+    'güzel': 0.7,
+    mukemmel: 0.94,
+    'mükemmel': 0.94,
+    super: 0.86,
+    'süper': 0.86,
+    muhtesem: 0.9,
+    'muhteşem': 0.9,
+    ilgili: 0.48,
+    ilgiliydi: 0.55,
+    basarili: 0.72,
+    'başarılı': 0.72,
+    mutlu: 0.75,
+    mutluyum: 0.8,
+    kolay: 0.4,
+    temiz: 0.35,
+    tamam: 0.28,
+    bozuk: -0.82,
+    bozuktu: -0.82,
+    bozuldu: -0.84,
+    kirik: -0.86,
+    'kırık': -0.86,
+    kirikti: -0.86,
+    'kırıktı': -0.86,
+    kirildi: -0.84,
+    'kırıldı': -0.84,
+    kotu: -0.78,
+    'kötü': -0.78,
+    gec: -0.48,
+    'geç': -0.48,
+    gecikti: -0.58,
+    gecikme: -0.55,
+    icra: -0.95,
+    iptal: -0.72,
+    sikayet: -0.68,
+    'şikayet': -0.68,
+    'şikâyet': -0.68,
+    sikayetci: -0.7,
+    'şikayetçi': -0.7,
+    bekliyorum: -0.36,
+    bekliyoruz: -0.36,
+    berbat: -0.9,
+    rezalet: -0.92,
+    yavas: -0.52,
+    'yavaş': -0.52,
+    hatali: -0.7,
+    'hatalı': -0.7,
+    eksik: -0.55,
+    sorun: -0.42,
+    problem: -0.42,
+    hasarli: -0.8,
+    'hasarlı': -0.8,
+    curuk: -0.75,
+    'çürük': -0.75,
+    haftadir: -0.38,
+    'haftadır': -0.38,
+    acil: -0.4,
+    iade: -0.3,
+    sinirliyim: -0.72,
+    magdur: -0.7,
+    'mağdur': -0.7
+  };
+
+  var INTENS = { 'çok': 1.35, cok: 1.35, 'aşırı': 1.55, asiri: 1.55, tam: 1.25, 'hiç': 1.45, hic: 1.45, 'oldukça': 1.25, oldukca: 1.25, gayet: 1.2 };
+  var NEG_FLIP = { 'değil': 1, degil: 1, 'değilim': 1, degilim: 1, 'değiliz': 1, degiliz: 1, 'değildi': 1, yok: 1, yoktu: 1, yoktur: 1 };
+  var NEG_FAIL = { 'olmadı': 1, olmadi: 1, 'olmamış': 1, olmamis: 1, edilmedi: 1, edilemedi: 1, 'yapılmadı': 1, yapilmadi: 1, gelmedi: 1, gitmedi: 1, 'çözülmedi': 1, cozulmedi: 1, 'çözülmemiş': 1, bitmedi: 1 };
+  var SUCCESS = { edildi: 1, 'yapıldı': 1, yapildi: 1, oldu: 1, 'sağlandı': 1, saglandi: 1, 'gerçekleşti': 1, gerceklesti: 1, halloldu: 1, 'tamamlandı': 1, tamamlandi: 1 };
+  var REMEDY = { iptal: 1, iade: 1, 'çözüm': 1, cozum: 1, 'düzeltme': 1, duzeltme: 1, 'ödeme': 1, odeme: 1, tamir: 1 };
+  var CONTRAST = { ama: 1, fakat: 1, ancak: 1 };
+  var PRAISE = { harika: 1, 'mükemmel': 1, mukemmel: 1, 'süper': 1, super: 1, 'muhteşem': 1, muhtesem: 1, 'teşekkür': 1, tesekkur: 1, 'teşekkürler': 1, tesekkurler: 1, 'güzel': 1, guzel: 1 };
+  var DAMAGE = { 'kırık': 1, kirik: 1, 'kırıktı': 1, kirikti: 1, 'kırıldı': 1, kirildi: 1, bozuk: 1, bozuktu: 1, bozuldu: 1, berbat: 1, rezalet: 1, 'kötü': 1, kotu: 1, 'hasarlı': 1, hasarli: 1, 'çürük': 1, curuk: 1 };
+  var URGENCY = { icra: 1, iptal: 1, acil: 1, 'şikayet': 1, sikayet: 1, 'şikâyet': 1, sikayetci: 1, 'şikayetçi': 1, mahkeme: 1, avukat: 1 };
+
+  var SCENARIOS = {
+    celiski: 'Kargo çok hızlı geldi ama ürün bozuk çıktı.',
+    ironi: 'Tamam, harika olmuş, tam beklediğim gibi kırık.',
+    olumlu: 'Destek ekibi 5 dakikada çözdü, çok memnunum.',
+    acil: 'İki haftadır fatura iptal edilmedi, icra mesajı geldi.'
+  };
+
+  function tanh(x) {
+    if (typeof Math.tanh === 'function') return Math.tanh(x);
+    var e = Math.exp(2 * x);
+    return (e - 1) / (e + 1);
+  }
+
+  function trLower(s) {
+    return s
+      .replace(/İ/g, 'i')
+      .replace(/I/g, 'ı')
+      .replace(/Ş/g, 'ş')
+      .replace(/Ğ/g, 'ğ')
+      .replace(/Ü/g, 'ü')
+      .replace(/Ö/g, 'ö')
+      .replace(/Ç/g, 'ç')
+      .toLowerCase();
+  }
+
+  function fmt(n) {
+    var v = (Math.round(n * 100) / 100).toFixed(2);
+    if (n > 0) return '+' + v;
+    if (n < 0) return '−' + v.slice(1);
+    return '0.00';
+  }
+
+  function tokenize(text) {
+    var re = /\d+(?:[.,]\d+)?|[A-Za-zÇĞİÖŞÜçğıöşüÂâÎîÛû]+/g;
+    var tokens = [];
+    var m;
+    while ((m = re.exec(text)) !== null) {
+      tokens.push({
+        raw: m[0],
+        key: trLower(m[0]),
+        base: 0,
+        contrib: 0,
+        local: 0,
+        kind: 'word',
+        reasons: [],
+        clause: 'none',
+        intens: 1,
+        color: 'neu',
+        urgent: false,
+        irony: false
+      });
+    }
+    return tokens;
+  }
+
+  function findForward(tokens, start) {
+    var j;
+    for (j = start; j < tokens.length; j += 1) {
+      if (tokens[j].kind === 'contrast') return -1;
+      if (tokens[j].base !== 0) return j;
+    }
+    return -1;
+  }
+
+  function findBack(tokens, start) {
+    var j;
+    for (j = start; j >= 0; j -= 1) {
+      if (tokens[j].kind === 'contrast') return -1;
+      if (tokens[j].base !== 0) return j;
+    }
+    return -1;
+  }
+
+  function analyze(text) {
+    var tokens = tokenize(text);
+    var i;
+    var t;
+    var j;
+    var phrase;
+    var urgencyPhrase = false;
+
+    for (i = 0; i < tokens.length; i += 1) {
+      t = tokens[i];
+      if (INTENS[t.key]) {
+        t.kind = 'intens';
+        t.intens = INTENS[t.key];
+      } else if (NEG_FLIP[t.key] || NEG_FAIL[t.key]) {
+        t.kind = 'neg';
+      } else if (SUCCESS[t.key]) {
+        t.kind = 'ok';
+      } else if (CONTRAST[t.key]) {
+        t.kind = 'contrast';
+      } else if (Object.prototype.hasOwnProperty.call(LEX, t.key)) {
+        t.base = LEX[t.key];
+        t.contrib = t.base;
+      }
+      if (URGENCY[t.key]) t.urgent = true;
+    }
+
+    for (i = 0; i < tokens.length - 1; i += 1) {
+      phrase = tokens[i].key + ' ' + tokens[i + 1].key;
+      if (phrase === 'iki haftadır' || phrase === 'iki haftadir' || phrase === 'üç haftadır' || phrase === 'uc haftadir' || phrase === 'bir aydır' || phrase === 'bir aydir') {
+        tokens[i].urgent = true;
+        tokens[i + 1].urgent = true;
+        urgencyPhrase = true;
+        tokens[i].reasons.push('acil kalıp: ' + tokens[i].raw + ' ' + tokens[i + 1].raw);
+        tokens[i + 1].reasons.push('acil kalıp: ' + tokens[i].raw + ' ' + tokens[i + 1].raw);
+      }
+    }
+
+    for (i = 0; i < tokens.length; i += 1) {
+      if (tokens[i].kind !== 'intens') continue;
+      j = findForward(tokens, i + 1);
+      if (j < 0) {
+        tokens[i].reasons.push('sonraki kutuplu sözcük yok');
+        continue;
+      }
+      tokens[j].contrib *= tokens[i].intens;
+      tokens[j].reasons.push('×' + tokens[i].intens.toFixed(2) + ' (' + tokens[i].raw + ')');
+      tokens[i].reasons.push('hedef: ' + tokens[j].raw);
+    }
+
+    for (i = 0; i < tokens.length; i += 1) {
+      t = tokens[i];
+      if (t.kind !== 'neg' && t.kind !== 'ok') continue;
+      j = findBack(tokens, i - 1);
+      if (j < 0) {
+        t.reasons.push('kapsamdaki sözcük yok');
+        continue;
+      }
+      if (t.kind === 'ok' && REMEDY[tokens[j].key]) {
+        tokens[j].contrib = Math.abs(tokens[j].contrib) * 0.75;
+        tokens[j].urgent = false;
+        tokens[j].reasons.push('işlem gerçekleşti (' + t.raw + ')');
+        t.reasons.push('hedef: ' + tokens[j].raw + ', işlem tamam');
+        continue;
+      }
+      if (t.kind === 'ok') {
+        t.reasons.push('çözüm adı değil, etki yok');
+        continue;
+      }
+      if (NEG_FAIL[t.key] && REMEDY[tokens[j].key]) {
+        var mag = Math.min(FAIL_CAP, Math.max(Math.abs(tokens[j].contrib), 0.72) * FAIL_BOOST);
+        tokens[j].contrib = -mag;
+        tokens[j].reasons.push('başarısız işlem (' + t.raw + '): olumluya dönmez, ×' + FAIL_BOOST.toFixed(2));
+        t.reasons.push('hedef: ' + tokens[j].raw + ', olumluya dönmez');
+      } else {
+        tokens[j].contrib = -(tokens[j].contrib * NEG_KEEP);
+        tokens[j].reasons.push('işaret çevirme ×' + NEG_KEEP.toFixed(2) + ' (' + t.raw + ')');
+        t.reasons.push('hedef: ' + tokens[j].raw + ', işareti çevirir');
+      }
+    }
+
+    var irony = false;
+    var bounds = [-1];
+    for (i = 0; i < tokens.length; i += 1) {
+      if (tokens[i].kind === 'contrast') bounds.push(i);
+    }
+    bounds.push(tokens.length);
+
+    var b;
+    var lo;
+    var hi;
+    var dmg;
+    for (b = 0; b < bounds.length - 1; b += 1) {
+      lo = bounds[b] + 1;
+      hi = bounds[b + 1];
+      dmg = -1;
+      for (i = lo; i < hi; i += 1) {
+        if (DAMAGE[tokens[i].key] && tokens[i].base <= -0.7) dmg = i;
+      }
+      if (dmg < 0) continue;
+      for (i = lo; i < dmg; i += 1) {
+        if (PRAISE[tokens[i].key] && tokens[i].contrib > 0) {
+          irony = true;
+          tokens[i].irony = true;
+          tokens[i].contrib = -Math.min(0.48, Math.abs(tokens[i].contrib) * 0.42);
+          tokens[i].reasons.push('ironi: övgü + «' + tokens[dmg].raw + '», övgü terse çekildi');
+        } else if (tokens[i].contrib > 0 && tokens[i].contrib < STRONG && !PRAISE[tokens[i].key]) {
+          tokens[i].contrib *= 0.45;
+          tokens[i].reasons.push('ironi bağlamında zayıf onay ×0.45');
+        }
+      }
+    }
+
+    tokens.forEach(function (tok) { tok.local = tok.contrib; });
+
+    var cIdx = -1;
+    var contrastWord = '';
+    for (i = 0; i < tokens.length; i += 1) {
+      if (tokens[i].kind === 'contrast') { cIdx = i; contrastWord = tokens[i].raw; break; }
+    }
+    if (cIdx >= 0) {
+      tokens[cIdx].reasons.push('önceki ×' + BEFORE_W.toFixed(2) + ', sonraki ×' + AFTER_W.toFixed(2) + ' baskın');
+      for (i = 0; i < tokens.length; i += 1) {
+        if (i < cIdx) {
+          tokens[i].clause = 'before';
+          if (tokens[i].contrib !== 0) {
+            tokens[i].contrib *= BEFORE_W;
+            tokens[i].reasons.push('×' + BEFORE_W.toFixed(2) + ' (' + contrastWord + ' öncesi)');
+          }
+        } else if (i > cIdx) {
+          tokens[i].clause = 'after';
+          if (tokens[i].contrib !== 0) {
+            tokens[i].contrib *= AFTER_W;
+            tokens[i].reasons.push('×' + AFTER_W.toFixed(2) + ' (' + contrastWord + ' sonrası, baskın)');
+          }
+        } else {
+          tokens[i].clause = 'contrast';
+        }
+      }
+    }
+
+    var leftPos = 0;
+    var leftNeg = 0;
+    var rightPos = 0;
+    var rightNeg = 0;
+    var raw = 0;
+    tokens.forEach(function (tok) {
+      raw += tok.contrib;
+      if (tok.clause === 'before') {
+        if (tok.local > 0) leftPos += tok.local;
+        if (tok.local < 0) leftNeg += tok.local;
+      } else if (tok.clause === 'after') {
+        if (tok.local > 0) rightPos += tok.local;
+        if (tok.local < 0) rightNeg += tok.local;
+      }
+      if (tok.kind === 'contrast' || tok.kind === 'intens' || tok.kind === 'neg' || tok.kind === 'ok') tok.color = 'op';
+      else if (tok.contrib > 0.08) tok.color = 'pos';
+      else if (tok.contrib < -0.08) tok.color = 'neg';
+      else tok.color = 'neu';
+    });
+
+    var opposed = (leftPos >= STRONG && rightNeg <= -STRONG) || (leftNeg <= -STRONG && rightPos >= STRONG);
+    var signed = tanh(raw / SCORE_DIVISOR);
+    if (signed > 1) signed = 1;
+    if (signed < -1) signed = -1;
+    var score = Math.round((signed + 1) * 50);
+
+    var tone = 'Nötr';
+    var polarCount = 0;
+    tokens.forEach(function (tok) { if (Math.abs(tok.base) > 0.15) polarCount += 1; });
+    if (polarCount === 0) tone = 'Nötr';
+    else if (irony || opposed) tone = 'Çelişkili';
+    else if (signed >= 0.12) tone = 'Pozitif';
+    else if (signed <= -0.12) tone = 'Negatif';
+
+    var lean = 'dengeli';
+    if (signed < -0.06) lean = 'negatif';
+    else if (signed > 0.06) lean = 'pozitif';
+
+    var hardUrgent = urgencyPhrase || tokens.some(function (tok) { return tok.urgent; });
+    var priority = 'Düşük';
+    if (hardUrgent && signed < -0.05 && tone !== 'Pozitif') priority = 'Kritik';
+    else if (tone === 'Negatif' && signed <= -0.55) priority = 'Kritik';
+    else if (tone === 'Çelişkili' || tone === 'Negatif') priority = 'Orta';
+
+    var posWords = [];
+    var negWords = [];
+    tokens.forEach(function (tok) {
+      if (tok.base > 0.15) posWords.push(tok.raw);
+      else if (tok.base < -0.15) negWords.push(tok.raw);
+    });
+    var kwTone = 'Nötr';
+    if (posWords.length + negWords.length === 0) kwTone = 'Nötr';
+    else if (posWords.length - negWords.length >= 0) kwTone = 'Pozitif';
+    else kwTone = 'Negatif';
+
+    var kwUrgent = urgencyPhrase || tokens.some(function (tok) { return !!URGENCY[tok.key]; });
+    var kwPri = 'Düşük';
+    if (posWords.length + negWords.length === 0) kwPri = 'Düşük';
+    else if (kwUrgent && posWords.length - negWords.length < 0) kwPri = 'Kritik';
+    else if (posWords.length - negWords.length < 0) kwPri = 'Orta';
+
+    return {
+      tokens: tokens,
+      score: score,
+      signed: signed,
+      raw: raw,
+      tone: tone,
+      lean: lean,
+      priority: priority,
+      irony: irony,
+      opposed: opposed,
+      contrast: contrastWord,
+      urgent: hardUrgent,
+      keyword: {
+        pos: posWords,
+        neg: negWords,
+        tone: kwTone,
+        priority: kwPri
+      }
+    };
+  }
+
+  function keywordReason(kw) {
+    var diff = kw.pos.length - kw.neg.length;
+    var list = 'Olumlu: ' + (kw.pos.join(', ') || '—') + ' · Olumsuz: ' + (kw.neg.join(', ') || '—') + '. ';
+    if (kw.pos.length + kw.neg.length === 0) return 'Kutuplu anahtar kelime yok. Sonuç nötr.';
+    var sign = diff > 0 ? '+' + diff : String(diff);
+    return list + 'Fark ' + kw.pos.length + ' − ' + kw.neg.length + ' = ' + sign + '. Sıfır ve üzeri olumlu sayılır. Bağlaç, değil ve ironi yok.';
+  }
+
+  function contextReason(r) {
+    if (r.irony && r.opposed) return 'İroni ve «' + r.contrast + '» birlikte okundu. Sonraki cümlecik baskın, ton çelişkili.';
+    if (r.irony) return 'Övgü sözcüğü aynı cümlede güçlü olumsuz ada çarpıyor. Cümle salt olumlu sayılmaz.';
+    if (r.opposed) return '«' + r.contrast + '» sonrası baskın. İki kutup da güçlü olduğu için ton çelişkili.';
+    if (r.tone === 'Pozitif') return 'Bağlam ağırlığı olumlu tarafta. Acil kalıp yok.';
+    if (r.priority === 'Kritik') return 'Güçlü olumsuz ve acil kalıp önceliği kritik yapar.';
+    if (r.tone === 'Negatif') return 'Bağlam ağırlığı olumsuz. Acil eşik aşılmadı, öncelik orta.';
+    return 'Belirgin kutup yok.';
+  }
+
+  function explainToken(t) {
+    if (t.kind === 'contrast') {
+      return t.raw + ' · bağlaç · önceki ×' + BEFORE_W.toFixed(2) + ', sonraki ×' + AFTER_W.toFixed(2) + ' baskın · mavi: sonraki cümlecik vurgulanır';
+    }
+    if (t.kind === 'intens') {
+      var intensMsg = t.reasons.length ? t.reasons.join(' · ') : 'sonraki kutuplu sözcüğü büyütür';
+      return t.raw + ' · pekiştirici ×' + t.intens.toFixed(2) + ' · ' + intensMsg + ' · mavi: işlem sözcüğü';
+    }
+    if (t.kind === 'neg') {
+      var negMsg = t.reasons.length ? t.reasons.join(' · ') : 'önceki sözcüğün işaretine etki eder';
+      return t.raw + ' · olumsuzlaştırma · ' + negMsg + ' · mavi: işlem sözcüğü';
+    }
+    if (t.kind === 'ok') {
+      var okMsg = t.reasons.length ? t.reasons.join(' · ') : 'gerçekleşen işlem';
+      return t.raw + ' · ' + okMsg + ' · mavi: işlem sözcüğü';
+    }
+    if (t.base === 0) {
+      if (t.urgent) return t.raw + ' · acil kalıp · ' + (t.reasons.join(' · ') || 'önceliği yükseltir') + ' · gri: nötr kök';
+      return t.raw + ' · ham 0.00 · ek bağlam yok · gri: nötr';
+    }
+    var renk = t.color === 'pos' ? 'yeşil: olumlu ağırlık' : (t.color === 'neg' ? 'kırmızı: olumsuz ağırlık' : 'gri: nötr ağırlık');
+    var etki = t.reasons.length ? t.reasons.join(' · ') : 'ek bağlam yok';
+    return t.raw + ' · ham ' + fmt(t.base) + ' · ' + etki + ' · sonuç ' + fmt(t.contrib) + ' · ' + renk;
+  }
+
+  function toneClass(tone) {
+    if (tone === 'Pozitif') return 'pos';
+    if (tone === 'Negatif') return 'neg';
+    if (tone === 'Çelişkili') return 'cel';
+    return 'nor';
+  }
+
+  function priClass(p) {
+    if (p === 'Kritik') return 'kritik';
+    if (p === 'Orta') return 'orta';
+    return 'dusuk';
+  }
+
+  function scoreClass(score) {
+    if (score >= 60) return 'pos';
+    if (score <= 40) return 'neg';
+    return 'mid';
+  }
+
+  var state = { selected: -1, compare: false, sade: false, result: null, timer: 0 };
+
+  var source = document.getElementById('source');
+  var chips = document.getElementById('chips');
+  var detail = document.getElementById('detail');
+  var scoreValue = document.getElementById('scoreValue');
+  var scoreKnob = document.getElementById('scoreKnob');
+  var toneValue = document.getElementById('toneValue');
+  var toneLean = document.getElementById('toneLean');
+  var priorityValue = document.getElementById('priorityValue');
+  var priorityHint = document.getElementById('priorityHint');
+  var verdict = document.getElementById('verdict');
+  var compare = document.getElementById('compare');
+  var compareBanner = document.getElementById('compareBanner');
+  var kwTone = document.getElementById('kwTone');
+  var kwMath = document.getElementById('kwMath');
+  var kwPri = document.getElementById('kwPri');
+  var kwReason = document.getElementById('kwReason');
+  var cxTone = document.getElementById('cxTone');
+  var cxMath = document.getElementById('cxMath');
+  var cxPri = document.getElementById('cxPri');
+  var cxReason = document.getElementById('cxReason');
+  var btnSade = document.getElementById('btnSade');
+  var btnCompare = document.getElementById('btnCompare');
+  var btnClear = document.getElementById('btnClear');
+  var scenarioButtons = Array.prototype.slice.call(document.querySelectorAll('.scenario'));
+
+  function hintFor(r) {
+    if (r.priority === 'Kritik') return 'Acil kalıp veya güçlü şikayet';
+    if (r.priority === 'Orta') return 'Karışık ya da hafif olumsuz';
+    return 'Acil kalıp yok';
+  }
+
+  function paintSelection() {
+    var buttons = chips.querySelectorAll('button[data-i]');
+    Array.prototype.forEach.call(buttons, function (btn) {
+      var on = Number(btn.getAttribute('data-i')) === state.selected;
+      btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    var r = state.result;
+    if (!r || state.selected < 0 || !r.tokens[state.selected]) {
+      detail.textContent = 'Bir sözcüğe tıklayın — ham skor, bağlam etkisi ve renk gerekçesi.';
+      detail.className = 'detail neu';
+      return;
+    }
+    var tok = r.tokens[state.selected];
+    detail.textContent = explainToken(tok);
+    detail.className = 'detail ' + tok.color;
+  }
+
+  function addChip(parent, tok, index) {
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'chip ' + tok.color + (tok.urgent ? ' urgent' : '');
+    btn.setAttribute('data-i', String(index));
+    btn.setAttribute('aria-pressed', 'false');
+    var row = document.createElement('span');
+    row.className = 'row';
+    var word = document.createElement('span');
+    word.textContent = tok.raw;
+    var sc = document.createElement('span');
+    sc.className = 'sc';
+    if (tok.kind === 'intens') sc.textContent = '×' + tok.intens.toFixed(2);
+    else if (tok.kind === 'neg') sc.textContent = 'değil';
+    else if (tok.kind === 'contrast') sc.textContent = 'bağlaç';
+    else if (tok.kind === 'ok') sc.textContent = 'oldu';
+    else if (Math.abs(tok.contrib) > 0.08) sc.textContent = fmt(tok.contrib);
+    else sc.textContent = '·';
+    row.appendChild(word);
+    row.appendChild(sc);
+    btn.appendChild(row);
+    if (tok.kind === 'word' && Math.abs(tok.contrib) > 0.08) {
+      var bar = document.createElement('span');
+      bar.className = 'bar';
+      var pct = Math.max(12, Math.min(100, Math.round(Math.abs(tok.contrib) / 1.2 * 100)));
+      bar.style.width = pct + '%';
+      btn.appendChild(bar);
+    }
+    btn.setAttribute('aria-label', tok.raw + (sc.textContent && sc.textContent !== '·' ? ' ' + sc.textContent : ''));
+    parent.appendChild(btn);
+  }
+
+  function renderChips(r) {
+    chips.textContent = '';
+    if (!r.tokens.length) {
+      var empty = document.createElement('p');
+      empty.className = 'empty';
+      empty.textContent = 'Metin yok. Bir cümle yazın veya senaryo seçin.';
+      chips.appendChild(empty);
+      return;
+    }
+    var cIdx = -1;
+    r.tokens.forEach(function (tok, idx) {
+      if (tok.kind === 'contrast' && cIdx < 0) cIdx = idx;
+    });
+    if (cIdx < 0) {
+      r.tokens.forEach(function (tok, idx) { addChip(chips, tok, idx); });
+      return;
+    }
+    var before = document.createElement('div');
+    before.className = 'clause clause-before';
+    var beforeLabel = document.createElement('span');
+    beforeLabel.className = 'clause-label';
+    beforeLabel.textContent = 'Önceki cümlecik · ×' + BEFORE_W.toFixed(2);
+    before.appendChild(beforeLabel);
+    var after = document.createElement('div');
+    after.className = 'clause clause-after';
+    var afterLabel = document.createElement('span');
+    afterLabel.className = 'clause-label';
+    afterLabel.textContent = 'Sonraki cümlecik · ×' + AFTER_W.toFixed(2) + ' baskın';
+    after.appendChild(afterLabel);
+    r.tokens.forEach(function (tok, idx) {
+      if (idx < cIdx) addChip(before, tok, idx);
+      else if (idx > cIdx) addChip(after, tok, idx);
+    });
+    chips.appendChild(before);
+    addChip(chips, r.tokens[cIdx], cIdx);
+    chips.appendChild(after);
+  }
+
+  function renderCompare(r) {
+    compare.hidden = !state.compare;
+    btnCompare.setAttribute('aria-pressed', state.compare ? 'true' : 'false');
+    if (!state.compare) return;
+    var kw = r.keyword;
+    var split = kw.tone !== r.tone || kw.priority !== r.priority;
+    compareBanner.className = 'banner ' + (split ? 'split' : 'same');
+    compareBanner.textContent = split
+      ? 'Yöntemler ayrışıyor: kural «' + kw.tone + '», bağlam «' + r.tone + '».'
+      : 'İki yöntem aynı yöne bakıyor.';
+    kwTone.textContent = kw.tone;
+    kwTone.className = 'big ' + toneClass(kw.tone);
+    var diff = kw.pos.length - kw.neg.length;
+    var diffTxt = diff > 0 ? '+' + diff : String(diff);
+    kwMath.textContent = kw.pos.length + ' olumlu − ' + kw.neg.length + ' olumsuz = ' + diffTxt;
+    kwPri.textContent = kw.priority;
+    kwPri.className = 'pill ' + priClass(kw.priority);
+    kwReason.textContent = keywordReason(kw);
+    cxTone.textContent = r.tone;
+    cxTone.className = 'big ' + toneClass(r.tone);
+    cxMath.textContent = '%' + r.score + ' · eğilim ' + r.lean;
+    cxPri.textContent = r.priority;
+    cxPri.className = 'pill ' + priClass(r.priority);
+    cxReason.textContent = contextReason(r);
+  }
+
+  function markScenario(value) {
+    var trimmed = value.trim();
+    scenarioButtons.forEach(function (btn) {
+      var key = btn.getAttribute('data-scenario');
+      var on = SCENARIOS[key] === trimmed;
+      btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+  }
+
+  function render() {
+    var text = source.value;
+    var r = analyze(text);
+    state.result = r;
+    if (state.selected >= r.tokens.length) state.selected = -1;
+
+    scoreValue.className = 'value ' + scoreClass(r.score);
+    scoreValue.textContent = '';
+    scoreValue.appendChild(document.createTextNode(String(r.score)));
+    var pct = document.createElement('span');
+    pct.textContent = '%';
+    scoreValue.appendChild(pct);
+    scoreKnob.style.left = r.score + '%';
+
+    toneValue.textContent = r.tone;
+    toneValue.className = 'value tone ' + toneClass(r.tone);
+    toneLean.textContent = 'Eğilim: ' + r.lean;
+    priorityValue.textContent = r.priority;
+    priorityValue.className = 'value pri ' + priClass(r.priority);
+    priorityHint.textContent = hintFor(r);
+    verdict.textContent = contextReason(r);
+
+    var box = document.getElementById('counters');
+    box.setAttribute('data-score', String(r.score));
+    box.setAttribute('data-tone', r.tone);
+    box.setAttribute('data-priority', r.priority);
+    box.setAttribute('data-kw', r.keyword.tone);
+
+    markScenario(text);
+    renderChips(r);
+    paintSelection();
+    renderCompare(r);
+    document.body.setAttribute('data-ready', '1');
+  }
+
+  function schedule() {
+    window.clearTimeout(state.timer);
+    state.timer = window.setTimeout(render, 150);
+  }
+
+  source.addEventListener('input', function () {
+    state.selected = -1;
+    schedule();
+  });
+
+  scenarioButtons.forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      window.clearTimeout(state.timer);
+      source.value = SCENARIOS[btn.getAttribute('data-scenario')];
+      state.selected = -1;
+      render();
+    });
+  });
+
+  btnClear.addEventListener('click', function () {
+    window.clearTimeout(state.timer);
+    source.value = '';
+    state.selected = -1;
+    render();
+    source.focus();
+  });
+
+  btnSade.addEventListener('click', function () {
+    state.sade = !state.sade;
+    document.body.classList.toggle('sade', state.sade);
+    btnSade.setAttribute('aria-pressed', state.sade ? 'true' : 'false');
+    btnSade.textContent = state.sade ? 'Ayrıntılı Görünüm' : 'Sade Görünüm';
+  });
+
+  btnCompare.addEventListener('click', function () {
+    window.clearTimeout(state.timer);
+    state.compare = !state.compare;
+    render();
+    if (state.compare) compare.scrollIntoView({ block: 'nearest' });
+  });
+
+  chips.addEventListener('click', function (ev) {
+    var btn = ev.target.closest ? ev.target.closest('button[data-i]') : null;
+    if (!btn) return;
+    var idx = Number(btn.getAttribute('data-i'));
+    state.selected = state.selected === idx ? -1 : idx;
+    paintSelection();
+    if (state.selected >= 0) detail.scrollIntoView({ block: 'nearest' });
+  });
+
+  if (typeof document !== 'undefined') render();
+})();
+</script>
+</body>
+</html>
